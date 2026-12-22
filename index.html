@@ -41,6 +41,8 @@ input[type=file]{display:none}
 .bar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--a);transition:width .15s}
 a.dl{color:var(--a);text-decoration:none;font-weight:600;white-space:nowrap}
+.linkt{display:block;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--m);word-break:break-all;text-align:center;margin:2px 0 10px}
+.btn.sec{background:var(--chip);color:var(--a)}
 textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:16px -apple-system,system-ui,sans-serif;background:transparent;color:var(--t);resize:vertical;margin-bottom:10px}
 .tx{padding:11px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}
 .tx pre{margin:0 0 6px;white-space:pre-wrap;word-break:break-word;font:15px -apple-system,system-ui,sans-serif}
@@ -60,7 +62,9 @@ textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:1
   <h2>Соединение</h2>
   <div class="code" id="myCode">······</div>
   <div id="qrwrap"><div id="qr"></div></div>
-  <p class="hint">На другом устройстве наведите камеру на QR-код,<br>или введите этот код вручную ниже.</p>
+  <span id="linkText" class="linkt"></span>
+  <button class="btn sec block" id="copyLinkBtn">Скопировать ссылку</button>
+  <p class="hint">Наведите камеру другого устройства на QR-код, или скопируйте ссылку<br>и откройте её на нём. Можно ввести код вручную ниже.</p>
   <div class="row">
     <input type="text" id="peerInput" inputmode="latin" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="КОД" maxlength="6">
     <button class="btn" id="connectBtn">Подключиться</button>
@@ -111,7 +115,7 @@ function hs(n){var u=["Б","КБ","МБ","ГБ"],i=0;while(n>=1024&&i<3){n/=1024
 function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
 function $(id){return document.getElementById(id);}
 
-var peer=null,myCode=null,conn=null,connected=false;
+var peer=null,myCode=null,conn=null,connected=false,currentUrl="";
 
 function setStatus(text,state){$("status").textContent=text;$("dot").className="dot"+(state?" "+state:"");}
 
@@ -135,12 +139,18 @@ function initPeer(){
 }
 
 function drawQR(){
-  var url=location.origin+location.pathname+"#"+myCode;
+  currentUrl=location.origin+location.pathname+"#"+myCode;
+  $("linkText").textContent=currentUrl;
   var box=$("qr");box.innerHTML="";
-  if(window.QRCode&&QRCode.toCanvas){
-    var cv=document.createElement("canvas");box.appendChild(cv);
-    QRCode.toCanvas(cv,url,{width:200,margin:0},function(err){if(err)box.innerHTML='<span class="hint">'+esc(url)+'</span>';});
-  }else{box.innerHTML='<span class="hint">'+esc(url)+'</span>';}
+  if(window.QRCode&&QRCode.toDataURL){
+    QRCode.toDataURL(currentUrl,{width:200,margin:1},function(err,dataUrl){
+      if(err||!dataUrl){box.innerHTML='<span class="hint">QR не загрузился —<br>откройте ссылку вручную</span>';return;}
+      var img=new Image();img.width=200;img.height=200;img.alt="QR";img.src=dataUrl;
+      box.appendChild(img);
+    });
+  }else{
+    box.innerHTML='<span class="hint">QR не загрузился —<br>откройте ссылку вручную</span>';
+  }
 }
 
 function maybeAutoDial(){
@@ -283,6 +293,7 @@ function copyText(s,btn){
 }
 
 /* ---------- UI ---------- */
+$("copyLinkBtn").addEventListener("click",function(){if(currentUrl)copyText(currentUrl,this);});
 $("connectBtn").addEventListener("click",function(){dial($("peerInput").value);});
 $("peerInput").addEventListener("keydown",function(e){if(e.key==="Enter")dial(this.value);});
 
