@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; script-src 'sha256-JIGppP7GHGoewrY6bbrLgYEprH6OYRDQ4wpHSCixRVs='; style-src 'unsafe-inline'; connect-src https://*.yandex.net https://*.yandex.ru https://*.yandex.com https://*.yandexcloud.net https://*.yadi.sk; base-uri 'none'; form-action 'none'"><title>WinDrop 5.7</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --a:#0a84ff;--bg:#f2f2f7;--card:#ffffff;--t:#1c1c1e;--m:#8e8e93;
+  --line:rgba(120,120,128,.2);--ok:#30d158;--err:#ff453a;--chip:#e9e9ef;
+}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--t:#f2f2f7;--m:#98989d;--chip:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;font:17px -apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);padding:20px 16px 48px;max-width:560px;margin:0 auto;-webkit-text-size-adjust:100%}
+h1{font-size:30px;margin:4px 2px 2px;font-weight:600}
+.sub{color:var(--m);margin:0 2px 18px;font-size:15px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--m);margin:0 2px 10px;font-weight:600}
+.code{font:600 30px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.12em;text-align:center;background:var(--chip);border-radius:12px;padding:14px;margin:0 0 12px;user-select:all}
+#qrwrap{display:flex;justify-content:center;margin:6px 0 10px}
+#qr{background:#fff;padding:12px;border-radius:12px;line-height:0;min-height:60px}
+#qr canvas,#qr img{display:block}
+.hint{color:var(--m);font-size:14px;text-align:center;margin:4px 2px 0}
+.row{display:flex;gap:8px;margin-top:12px}
+input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:17px;background:transparent;color:var(--t);text-transform:uppercase;letter-spacing:.08em}
+.btn{background:var(--a);color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:17px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5}
+.btn.block{display:block;width:100%}
+label.btn{display:block;text-align:center}
+input[type=file]{display:none}
+.status{font-size:14px;color:var(--m);margin:12px 2px 0;min-height:1.2em;text-align:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--m);margin-right:7px;vertical-align:middle}
+.dot.on{background:var(--ok)}.dot.wait{background:#ff9f0a}.dot.off{background:var(--err)}
+.peer{font-weight:600;font-size:17px;text-align:center}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sz{color:var(--m);font-size:14px;white-space:nowrap}
+.sz.ok{color:var(--ok)}.sz.err{color:var(--err)}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--a);transition:width .15s}
+a.dl{color:var(--a);text-decoration:none;font-weight:600;white-space:nowrap}
+.linkt{display:block;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--m);word-break:break-all;text-align:center;margin:2px 0 10px}
+.btn.sec{background:var(--chip);color:var(--a)}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:16px -apple-system,system-ui,sans-serif;background:transparent;color:var(--t);resize:vertical;margin-bottom:10px}
+.tx{padding:11px 0;border-bottom:1px solid var(--line)}.tx:last-child{border-bottom:0}
+.tx pre{margin:0 0 6px;white-space:pre-wrap;word-break:break-word;font:15px -apple-system,system-ui,sans-serif}
+.tx .trow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tx .tm{color:var(--m);font-size:13px}
+.tx button{background:none;border:0;color:var(--a);font-weight:600;font-size:15px;padding:4px 0;cursor:pointer}
+.empty{color:var(--m);font-size:15px;padding:4px 0}
+.hidden{display:none!important}
+.note{font-size:13px;color:var(--m);margin-top:14px;line-height:1.5}
+
+#drop{display:block;text-align:center;border:2px dashed var(--a);border-radius:14px;padding:20px 8px;cursor:pointer;color:var(--a);font-weight:600}
+#drop.over{background:var(--chip)}
+#batch{margin-top:16px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding:12px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}
+.job progress,.job small{grid-column:1/-1}
+progress{width:100%;height:9px;accent-color:var(--a)}
+.remove{background:none;color:var(--a);border:0;font:inherit;cursor:pointer;padding:6px}
+.remove:disabled{display:none}
+#checkCode{overflow-wrap:anywhere}
+#times{max-height:160px;overflow:auto}
+body{max-width:660px;line-height:1.4;background:var(--bg);padding-top:26px}
+header{display:flex;align-items:center;gap:12px;margin:0 3px 22px}
+header h1,header .sub{margin:0;letter-spacing:-.03em}
+header .sub{letter-spacing:0;font-size:14px}
+.card{border-radius:22px;border:1px solid #8494b31f;box-shadow:0 6px 26px #14265308;padding:19px}
+.card h2{letter-spacing:-.02em;color:var(--t);text-transform:none;font-size:19px;font-weight:650}
+.btn{border-radius:14px;font-size:16px;min-height:46px;white-space:normal}
+#drop{background:#007aff0c;border-width:1.5px;border-radius:17px;padding:24px 8px}
+#drop.over{background:#007aff22}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 0;border-bottom:1px solid #8394ab30;font-size:15px}
+.opt select{min-width:110px;max-width:60%;text-align:right;background:var(--chip);padding:8px;color:var(--t);border:0;border-radius:10px;font-size:16px}
+.opt input{width:21px;height:21px;accent-color:var(--a)}
+#forget{color:#da4444;background:transparent}#warn{color:var(--err)}
+details summary{cursor:pointer;color:var(--a);font-size:14px}
+#pair{text-align:center}#pair .btn{margin-top:14px}
+#qr{padding:4px}#qr canvas{max-width:100%;height:auto}
+#status{font-weight:550;font-size:15px}
+.note:empty{display:none}.job small{color:var(--m)}.job{margin-top:6px}
+@media(prefers-color-scheme:light){:root{--m:#606977;--a:#006ce0;--bg:#f3f5f9}}
+@media(prefers-color-scheme:dark){:root{--m:#aeb6c4;--bg:#0d1016;--card:#1b2029;--chip:#292f39}}
+</style>
+</head>
+<body>
+<header><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#087af2"/><path d="M10 19h26l-7-7m9 17H12l7 7" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>WinDrop <span style="color:var(--a)">5.7</span></h1>
+<p class="sub">Файлы и текст через Яндекс Диск</p></div></header>
+<div class="card" id="login">
+<h2>01 · Доступ к Диску</h2>
+<p>На обоих устройствах войдите в один аккаунт. Разрешите доступ только к папке приложения.</p>
+<a class="btn sec block" style="text-align:center;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://oauth.yandex.ru/authorize?response_type=token&amp;client_id=c63c350cbc014c36a25a91a1e3efaf9c&amp;redirect_uri=https%3A%2F%2Foauth.yandex.ru%2Fverification_code&amp;scope=cloud_api%3Adisk.app_folder">Получить токен у Яндекса ↗</a>
+<p class="note">Вернитесь в эту вкладку. Вставьте только токен. Не вводите пароль Яндекса. Не отправляйте токен в чат.</p>
+<input type="password" id="access" placeholder="OAuth-токен" aria-label="OAuth-токен" autocomplete="off" spellcheck="false" style="width:100%;margin-bottom:12px;padding:14px;border:1px solid #888;border-radius:12px;background:transparent;color:inherit;font-size:16px">
+<label for="remember">Запомнить вход</label>
+<select id="remember" style="width:100%;margin:8px 0;padding:12px;border-radius:10px;font:inherit"><option value="none">Не сохранять</option><option value="tab">До закрытия вкладки</option><option value="device">На этом устройстве</option></select>
+<p class="note">На рабочем ПК оставьте «Не сохранять». На личном устройстве любой, у кого есть доступ к этому браузеру, сможет пользоваться сохранённым входом.</p>
+<button class="btn sec block hidden" id="again">Повторить вход</button>
+<button class="btn block" id="test">Проверить доступ</button>
+<p class="note">Проверка создаст временный файл со случайными данными, прочитает и удалит его.</p></div>
+<div class="card hidden" id="setup">
+<h2>02 · Соединение</h2>
+<button class="btn block" id="create">Создать сеанс</button>
+<p class="hint">Для автоматического соединения откройте WinDrop на обоих устройствах.</p></div>
+<div class="card hidden" id="pair"><h2>QR-код или цифровой код</h2><div id="digits" style="font-size:28px;font-weight:650;text-align:center;font-variant-numeric:tabular-nums">Готовим код…</div><div style="display:flex;gap:8px;margin:14px 0"><input id="pinInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Код другого устройства" aria-label="Код другого устройства" style="min-width:0;flex:1;font-size:16px;border-radius:12px;padding:10px"><button class="btn" id="pinGo">Войти</button></div><div id="pinNote" role="status" class="note">Введите 10 цифр только на одном устройстве.</div><div id="qrwrap"><div id="qr"></div></div><p class="note">Приглашение действует до 10 минут. Не показывайте его посторонним.</p><button class="btn sec block" id="copyLinkBtn">Скопировать приглашение</button></div>
+<div class="card" aria-live="polite"><span class="dot" id="dot"></span><span id="status">Начните с проверки доступа.</span><div class="note" id="saved"></div><div class="note" id="warn"></div></div>
+<div id="live" class="hidden">
+<div class="card"><h2>Передача текста и ссылок</h2><textarea id="textInput" placeholder="Введите или вставьте текст"></textarea><button class="btn block" id="textBtn">Отправить текст</button><div id="textList"></div></div>
+<div class="card"><h2>Файлы · до 100 МБ каждый</h2><label class="opt">JPEG · длинная сторона<select id="resolution"><option value="0">Оригинал</option><option value="1280">1280 пикс.</option><option value="1920">1920 пикс.</option><option value="2560">2560 пикс.</option></select></label>
+<label class="opt">По частям от 1 МБ<input id="fast" type="checkbox" checked></label>
+<label class="opt">Загрузка частей<select id="lanes"><option value="0">Авто</option><option value="2">2 части</option><option value="3">3 части</option><option value="4">4 части</option><option value="6">6 частей</option><option value="8">8 частей</option></select></label>
+<label class="opt">Файлов одновременно<select id="parallel"><option value="2">Два</option><option value="1">Один</option></select></label>
+<p class="note" id="prefNote">Настройки запоминаются в этом браузере.</p>
+<progress hidden id="bar" max="100" value="0"></progress><label id="drop" for="fileInput" tabindex="0">Выбрать файлы<div class="hint">или перетащить их сюда</div></label><input id="fileInput" type="file" multiple>
+<div id="batch" class="hidden"><h2>Очередь</h2><div id="summary" class="hint"></div><progress id="total" max="100" value="0"></progress><button id="cancelAll" class="remove">Отменить оставшиеся</button><div id="jobs"></div></div><div class="note" id="progress" aria-live="polite"></div><details><summary>Статистика последней передачи</summary><div class="note" id="times" style="white-space:pre-line;line-height:1.55"></div></details><div class="note" id="rxTime"></div></div></div>
+<div class="card hidden" id="received"><h2>Получено · сохраните до выхода</h2><button id="zip" class="btn block">Скачать всё одним ZIP</button><p class="note" id="zipStatus"></p><a id="zipLink" hidden class="dl" download="WinDrop.zip">Сохранить готовый ZIP</a><div id="recvList"></div></div>
+<p class="note"><a style="color:var(--a)" href="?manual">Подключение по QR или цифрам</a></p><button class="btn sec block" id="end">Завершить и очистить</button><button class="btn sec block" id="forget" style="margin-top:10px;white-space:normal">Выйти и забыть токен</button>
+<p class="note">Оставьте вкладки открытыми. Сеанс длится до часа. Временные файлы удаляются после подтверждения. При сбое проверьте папку приложения. Для личных тестов без конфиденциальных данных.</p>
+<script>
+/* Copyright (c) 2009 Kazuhiko Arase
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+const LocalQR=(()=>{let cache={},mods={};
+function require(s){if(!cache[s]){let m={exports:{}};mods[s](m);cache[s]=m.exports}return cache[s]}
+mods['./QR8bitByte']=function(module){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+mods['./QRBitBuffer']=function(module){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+mods['./QRErrorCorrectLevel']=function(module){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+mods['./QRMaskPattern']=function(module){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+mods['./QRMath']=function(module){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+mods['./QRMode']=function(module){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+mods['./QRPolynomial']=function(module){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+mods['./QRRSBlock']=function(module){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+mods['./QRUtil']=function(module){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+mods['./index']=function(module){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+return require('./index')})();
+var ALPHABET="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var PREFIX="wdweb-";
+var CHUNK=16384;          // размер WebRTC-пакета
+var HIGH=4194304;         // порог буфера (4 МБ) для контроля скорости
+
+
+function makeCode(n){var s="";for(var i=0;i<(n||6);i++)s+=ALPHABET[random(1)[0]&31];return s;}
+function hs(n){var u=["Б","КБ","МБ","ГБ"],i=0;while(n>=1024&&i<3){n/=1024;i++}return (i?n.toFixed(1):n)+" "+u[i];}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML;}
+function $(id){return document.getElementById(id);}
+
+
+var peer=null,myCode=null,conn=null,connected=false,currentUrl="";
+
+
+function setStatus(text,state){$("status").textContent=text;$("dot").className="dot"+(state?" "+state:"");}
+
+
+const enc=new TextEncoder(),dec=new TextDecoder(),sub=crypto.subtle;
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+function hex(a){return Array.from(new Uint8Array(a),v=>v.toString(16).padStart(2,'0')).join('')}
+const MAX=100000000,root='https://cloud-api.yandex.net/v1/disk/resources';
+const sleep=n=>new Promise(r=>setTimeout(r,n)),show=(id,v)=>$(id).classList.toggle('hidden',!v);
+let token='',stopped=false,role,other,base,tx,rx,out=0,inc=0,busy=false,expires=0,started=false;
+const owned=new Set(),urls=[];
+function error(s){throw new Error(s)}
+function temporary(e){return /тайм-аут|не получил ответ|HTTP (408|500|502|503|504)/.test(e.message)||e.name==='TypeError'}
+async function retry(fn){
+ for(let i=0;;i++){
+ try{return await fn()}catch(e){
+ if(stopped||i>=2||!temporary(e))throw e;
+ $('warn').textContent='Повтор запроса '+(i+1)+' из 2…';
+ await sleep(1200*(i+1));if(stopped)throw e;
+ $('warn').textContent=''
+ }
+ }
+}
+async function request(url,method,stage,body,api=false,missing=false){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),api?30000:600000);
+ try{
+ const res=await fetch(url,{method,headers:api?{Authorization:'OAuth '+token}:{},credentials:'omit',cache:'no-store',redirect:api?'error':'follow',referrerPolicy:'no-referrer',signal:controller.signal,body});
+ if(missing&&res.status===404)return null;
+ if(!res.ok)error(stage+' · HTTP '+res.status+({401:' · заново получите токен',403:' · проверьте доступ к папке приложения',409:' · конфликт имён, начните новый сеанс',429:' · слишком много запросов, повторите позже',507:' · недостаточно места'}[res.status]||''));
+ return res;
+ }catch(e){if(e.name==='AbortError')error(stage+' · тайм-аут');if(e instanceof TypeError)error(stage+' · браузер не получил ответ. Возможны сеть или CORS.');throw e}
+ finally{clearTimeout(timeout)}
+}
+function path(name,op=''){
+ if(!/^wd5[134567]?-[A-Za-z0-9-]+$/.test(name))error('Недопустимый путь');
+ return root+op+'?path='+encodeURIComponent('app:/'+name+'.bin')
+}
+async function link(n,op,replace=false){
+ const r=await request(path(n,'/'+op)+(op==='upload'?'&overwrite='+replace:''),'GET',op==='upload'?'Ссылка на запись':'Ссылка на чтение',undefined,true,op==='download');
+ if(!r)return null;
+ let url=new URL((await r.json()).href);if(url.protocol!=='https:')error('Небезопасный адрес');return url.href
+}
+async function put(n,b,stat){
+ if(stopped)error('Сеанс закрыт');
+ const t=now(),u=await retry(()=>link(n,'upload')),t1=now();
+ if(stopped)error('Сеанс закрыт');
+ let tried=false;
+ await retry(async()=>{
+ let target=u;
+ if(tried){
+ const old=await get(n,b.size+32);
+ if(old){
+ const hash=async blob=>hex(await sub.digest('SHA-256',await blob.arrayBuffer()));
+ if(await hash(old)!==await hash(b))error('Конфликт данных. Завершите сеанс.');
+ return
+ }
+ target=await link(n,'upload')
+ }
+ tried=true;await request(target,'PUT','Загрузка на Диск',b)
+ });owned.add(n);if(stat){stat.link=t1-t;stat.put=now()-t1}
+ if(stopped)await remove(n);
+}
+function get(n,max=4096){return retry(()=>readOnce(n,max))}
+async function readOnce(n,max){
+ let u=await link(n,'download');if(!u)return null;
+ let r=await request(u,'GET','Скачивание с Диска');
+ if(Number(r.headers.get('content-length'))>max)error('Неверный размер');
+ let blob=await r.blob();if(blob.size>max)error('Превышен допустимый размер');return blob
+}
+async function remove(n){
+ if(!owned.has(n))return;
+ let r=await request(path(n)+'&permanently=true','DELETE','Очистка Диска',undefined,true,true);
+ if(r?.status===202)error('Диск отложил удаление. Проверьте папку приложения.');
+ owned.delete(n)
+}
+async function clean(n){try{await remove(n)}catch(e){$('warn').textContent=e.message+' Проверьте файл '+n+'.bin.'}}
+async function waitFor(n,max,limit=expires,guard=()=>true){
+ let attempts=0;while(!stopped&&Date.now()<limit){if(!guard())return null;
+ const b=await get(n,max);if(b)return b;
+ attempts++;
+ await sleep(n.endsWith('-ack')&&attempts<10?700:n.includes('-part-')?1000:attempts<8?1250:2500)
+ }
+ error('Время ожидания истекло. Завершите сеанс и повторите.')
+}
+function report(e){if(!stopped)setStatus(e.message||'Ошибка. Завершите сеанс и повторите.','off')}
+const vaultName='windrop.oauth.v55', context=enc.encode(vaultName);
+let savingMode='none';
+async function keyStore(key){
+ const db=await new Promise((ok,no)=>{
+ const req=indexedDB.open(vaultName,1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('keys');
+ req.onsuccess=()=>ok(req.result);req.onerror=req.onblocked=()=>no(Error('Хранилище недоступно'))
+ });
+ try{return await new Promise((ok,no)=>{
+ const tx=db.transaction('keys',key?'readwrite':'readonly'),store=tx.objectStore('keys');
+ const req=key?store.put(key,'aes'):store.get('aes');
+ tx.oncomplete=()=>ok(req.result);tx.onabort=tx.onerror=()=>no(Error('Ошибка хранилища'))
+ })}finally{db.close()}
+}
+function area(mode){return mode==='tab'?sessionStorage:localStorage}
+function erase(){
+ let failed=false;
+ for(const mode of ['tab','device'])try{area(mode).removeItem(vaultName)}catch{failed=true}
+ if(failed)throw Error('Не удалось проверить удаление. Очистите данные сайта в браузере.');
+}
+function modeUI(mode){
+ savingMode=mode;
+ $('saved').textContent=mode==='tab'?'Вход сохранён до закрытия вкладки.':mode==='device'?'Вход сохранён в этом браузере.':'Вход не сохранён.';
+ $('end').textContent=mode==='none'?'Завершить и очистить':'Завершить сеанс · сохранить вход'
+}
+async function remember(mode){
+ if(mode==='none'){modeUI(mode);return}
+ let k=await keyStore();
+ if(!k){await keyStore(await sub.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']));k=await keyStore()}
+ let iv=random(12),cipher=await sub.encrypt({name:'AES-GCM',iv,additionalData:context},k,enc.encode(token));
+ const data=JSON.stringify({iv:Array.from(iv),c:Array.from(new Uint8Array(cipher))});
+ if(stopped)return;
+ area(mode).setItem(vaultName,data);modeUI(mode)
+}
+async function recall(){
+ for(const mode of ['tab','device']){
+ let saved;try{saved=area(mode).getItem(vaultName)}catch{continue}
+ if(!saved)continue;
+ modeUI(mode);
+ const rec=JSON.parse(saved),k=await keyStore();
+ const plain=await sub.decrypt({name:'AES-GCM',iv:Uint8Array.from(rec.iv),additionalData:context},k,Uint8Array.from(rec.c));
+ return dec.decode(plain)
+ }
+ return ''
+}
+function lockUI(lock){
+ for(const id of ['access','remember','test','end','forget','again'])$(id).disabled=lock
+}
+async function restore(){
+ lockUI(true);show('again',false);
+ try{
+ const saved=await recall();if(!saved||stopped)return;
+ token=saved;setStatus('Проверка сохранённого входа…','wait');
+ await request(root+'?path=app%3A%2F&limit=1&fields=type','GET','Проверка входа',undefined,true);
+ if(stopped)return;
+ show('login',false);show('setup',true);setStatus('Диск подключён.','on');autoJoin()
+ }catch(e){
+ token='';
+ if(/HTTP 401\b/.test(e.message)){
+ try{erase();modeUI('none')}catch(err){$('warn').textContent=err.message}
+ setStatus('Яндекс отклонил токен. Получите новый.','off')
+ }else{show('again',true);setStatus('Не удалось восстановить вход. Повторите проверку или войдите вручную.','off')}
+ }finally{lockUI(false)}
+}
+$('again').onclick=restore;
+$('forget').onclick=()=>finish(true);
+async function check(){
+ const choice=$('remember').value;
+ if(savingMode!=='none'&&!confirm('Заменить сохранённый вход в этом браузере?'))return;
+ lockUI(true);
+ $('test').disabled=true;
+ token=$('access').value.trim();$('access').value='';
+ const name='wd5-test-'+hex(random(12)),sample=random(32);
+ try{
+ if(!/^[a-zA-Z0-9._~-]{16,2048}$/.test(token))error('Вставьте только токен с личной страницы Яндекса.');
+ setStatus('Проверка записи…','wait');await put(name,sample);
+ setStatus('Проверка чтения…','wait');const b=await waitFor(name,128,Date.now()+25000);
+ if(hex(await b.arrayBuffer())!==hex(sample))error('Тестовый файл не совпал');
+ await remove(name);show('login',false);show('setup',true);
+ try{if(savingMode!=='none'){erase();modeUI('none')}await remember(choice)}
+ catch(err){$('warn').textContent='Настройки входа не сохранены. Проверьте доступ к хранилищу браузера.'}
+ setStatus('Запись, чтение и удаление проверены.','on');autoJoin()
+ }catch(e){await clean(name);report(e);token=''}finally{lockUI(false)}
+}
+function num(n){let a=new Uint8Array(4);new DataView(a.buffer).setUint32(0,n);return a}
+async function seal(key,name,meta,file){
+ const prefix=random(8),head=enc.encode(JSON.stringify(meta)),parts=[prefix,num(head.length)];
+ async function add(bytes,i){parts.push(await sub.encrypt({name:'AES-GCM',iv:new Uint8Array([...prefix,...num(i)]),additionalData:enc.encode(name)},key,bytes))}
+ await add(head,0);
+ if(file)for(let p=0,i=1;p<file.size;p+=1048576,i++){
+ await add(await file.slice(p,p+1048576).arrayBuffer(),i);
+ if(!$('fast').checked)$('progress').textContent='Шифрование · '+Math.min(100,Math.floor(i*1048576/file.size*100))+'%'
+ }
+ return new Blob(parts)
+}
+async function openPacket(key,name,b){
+ let h=await b.slice(0,12).arrayBuffer(),prefix=new Uint8Array(h,0,8),len=new DataView(h).getUint32(8),pos=12;
+ if(len>1100000)error('Заголовок слишком большой');
+ async function read(n,i){let a=b.slice(pos,pos+n+16);pos+=n+16;return sub.decrypt({name:'AES-GCM',iv:new Uint8Array([...prefix,...num(i)]),additionalData:enc.encode(name)},key,await a.arrayBuffer())}
+ let meta=JSON.parse(dec.decode(await read(len,0))),data=[];
+ if(meta.kind==='file'){
+ if(!Number.isSafeInteger(meta.size)||meta.size<0||meta.size>MAX||typeof meta.name!=='string')error('Неверные данные файла');
+ for(let p=0,i=1;p<meta.size;p+=1048576,i++)data.push(await read(Math.min(1048576,meta.size-p),i));
+ }
+ if(pos!==b.size)error('Неполный пакет');
+ return {meta,file:meta.kind==='file'?new Blob(data,{type:'application/octet-stream'}):null}
+}
+
+let pairing=null;
+function makeDigits(){
+ let out='';
+ while(out.length<10){for(const x of random(16))if(x<250)out+=x%10}
+ return out.slice(0,10)
+}
+async function pinKeys(pin){
+ const material=await sub.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+ const bytes=new Uint8Array(await sub.deriveBits({name:'PBKDF2',salt:enc.encode('WinDrop57-pin-v1'),iterations:300000,hash:'SHA-256'},material,512));
+ return {name:'wd57-pin-'+hex(bytes.slice(0,16)),key:await sub.importKey('raw',bytes.slice(32),'AES-GCM',false,['encrypt','decrypt'])}
+}
+async function publishPin(p,invite,until){
+ const {name,key}=await pinKeys(p.pin);
+ if(pairing!==p||stopped)return;
+ await put(name,await seal(key,name,{invite,until}));
+ if(pairing!==p||stopped){await clean(name);return}
+ p.alias=name;$('digits').textContent=p.pin.slice(0,5)+' '+p.pin.slice(5)
+}
+$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinGo').click()});
+$('pinGo').onclick=async()=>{
+ const p=pairing,pin=$('pinInput').value.replace(/\s/g,''),note=$('pinNote');
+ if(!p||stopped||p.busy)return;
+ if(!/^\d{10}$/.test(pin)||pin===p.pin){note.textContent='Введите 10 цифр с другого устройства.';return}
+ p.busy=true;$('pinGo').disabled=true;note.textContent='Проверяем код…';
+ try{
+ const {name,key}=await pinKeys(pin),blob=await get(name);
+ if(!blob)error('Код не найден. Проверьте цифры и аккаунт Диска.');
+ const {invite,until}=(await openPacket(key,name,blob)).meta;
+ if(!(until>Date.now())||!/^[a-f0-9]{64}$/.test(invite))error('Код устарел. Обновите страницу на первом устройстве.');
+ if(pairing!==p||stopped)return;
+ pairing=null;show('pair',false);currentUrl='';invitation=invite;
+ setStatus('Подключение по коду…','wait');
+ await Promise.all([clean(p.host),p.alias&&clean(p.alias)]);
+ if(!stopped){started=false;start(false).catch(report)}
+ }catch(e){note.textContent=e.message||'Не удалось проверить код.'}
+ finally{p.busy=false;$('pinGo').disabled=false}
+};
+async function start(host,direct=''){
+ const invite=direct||(host?hex(random(32)):invitation);
+ if(!/^[a-f0-9]{64}$/.test(invite))error('Снова отсканируйте QR-код.');
+ myCode=hex(await sub.digest('SHA-256',enc.encode(invite))).slice(0,32);
+ const ik=await sub.importKey('raw',Uint8Array.from(invite.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['encrypt','decrypt']);
+ if(started)return;started=true;show('setup',false);
+ role=host?'a':'b';other=host?'b':'a';expires=Date.now()+3600000;
+ const kp=await sub.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const pub=hex(await sub.exportKey('raw',kp.publicKey)),id='wd57-'+myCode+'-';
+ const intro=await seal(ik,id+role,{kind:'invite',pub,expires:Date.now()+600000});
+ const until=Date.now()+600000,p={host:id+role,pin:makeDigits()};
+ if(host){await put(id+role,intro);if(!direct){pairing=p;show('pair',true);drawQR(invite);
+ publishPin(p,invite,until).catch(()=>{if(pairing===p)$('digits').textContent='Код недоступен. Используйте QR.'})}}
+ setStatus(direct?'Соединяем устройства…':host?'Ждём подключения по QR или цифрам…':'Подключение по приглашению…','wait');
+ let packet;
+ try{packet=await waitFor(id+other,4096,host?until:Date.now()+25000,()=>direct||!host||pairing===p)}
+ catch(e){if(host&&!direct&&pairing!==p)return;if(host){pairing=null;show('pair',false);if(p.alias)await clean(p.alias);await clean(p.host)}throw e}
+ if(stopped||(host&&!direct&&pairing!==p))return;
+ if(host){pairing=null;if(p.alias)clean(p.alias)}
+ const msg=(await openPacket(ik,id+other,packet)).meta;
+ if(msg.kind!=='invite'||!/^04[0-9a-f]{128}$/.test(msg.pub)||msg.pub===pub||!(msg.expires>Date.now()))error('Приглашение устарело. Создайте новый сеанс.');
+ if(!host)await put(id+role,intro);
+ const partner=await sub.importKey('raw',Uint8Array.from(msg.pub.match(/../g),s=>parseInt(s,16)),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const shared=await sub.deriveBits({name:'ECDH',public:partner},kp.privateKey,256);
+ const secret=await sub.importKey('raw',shared,'HKDF',false,['deriveBits']);
+ const salt=enc.encode('WinDrop57/'+myCode+'/'+[pub,msg.pub].sort().join('/'));
+ const derive=label=>sub.deriveBits({name:'HKDF',hash:'SHA-256',salt,info:enc.encode(label)},secret,256);
+ const aes=async label=>sub.importKey('raw',await derive(label),'AES-GCM',false,['encrypt','decrypt']);
+ tx=await aes(role);rx=await aes(other);base=id+hex(await derive('session')).slice(0,24)+'-';
+ show('pair',false);$('qr').replaceChildren();currentUrl='';invitation='';
+ setStatus('Проверяем защищённое соединение…','wait');
+ let own=base+role+'-ok',remote=base+other+'-ok';
+ await put(own,await seal(tx,own,{kind:'ok'}));
+ let ok=await openPacket(rx,remote,await waitFor(remote,4096,Date.now()+60000));
+ if(ok.meta.kind!=='ok')error('Ошибка сверки');
+ await clean(id+role);connected=true;$('textBtn').disabled=$('fileInput').disabled=false;show('live',true);setStatus('Устройства соединены · Яндекс Диск','on');
+ await listen()
+}
+const PART=1000000, now=()=>performance.now(), seconds=ms=>(ms/1000).toFixed(1)+' с';
+async function pool(count,fn,width=2){
+ let cursor=0,bad;
+ async function run(){while(cursor<count&&!bad){let i=cursor++;try{await fn(i)}catch(e){bad=e}}}
+ await Promise.all(Array.from({length:Math.min(count,width)},()=>run()));if(bad)throw bad
+}
+async function assemble(pkg,name){
+ const {total,size}=pkg.meta;
+ if(!Number.isSafeInteger(total)||total<=PART||total>MAX||size!==PART)error('Неверный размер первой части');
+ const count=Math.ceil(total/PART),parts=[pkg.file];let done=1;
+ $('rxTime').textContent='Получена 1 часть из '+count;
+ await pool(count-1,async j=>{
+ const i=j+1,n=name+'-part-'+i;
+ const p=await openPacket(rx,n,await waitFor(n,PART+8192));
+ if(!p.file||p.file.size!==Math.min(PART,total-i*PART)||p.meta.index!==i)error('Повреждена часть файла');
+ parts[i]=p.file;$('rxTime').textContent='Получено частей: '+(++done)+' из '+count
+ },3);
+ pkg.file=new Blob(parts,{type:'application/octet-stream'});
+ if(pkg.file.size!==total)error('Файл неполный')
+}
+async function listen(){
+ while(!stopped){
+ const name=base+other+'-'+inc,ack=name+'-ack';
+ let b=await waitFor(name,MAX+1105000);
+ const startRx=now();let pkg=await openPacket(rx,name,b);b=null;
+ let payload=name;
+ if(pkg.meta.kind==='ready'){
+ if(!/^[a-f0-9]{24}$/.test(pkg.meta.id))error('Неверный идентификатор файла');
+ payload=base+other+'-data-'+pkg.meta.id;
+ pkg=await openPacket(rx,payload,await waitFor(payload,MAX+1105000));
+ if(!pkg.file)error('Нет данных файла')
+ }
+ if(pkg.file&&pkg.meta.total!==undefined)await assemble(pkg,payload);
+ if(pkg.file)$('rxTime').textContent='Сборка после скачивания первого блока · '+seconds(now()-startRx);
+ if(stopped)return;
+ if(pkg.file){
+ const a=document.createElement('a');a.className='dl';a.href=URL.createObjectURL(pkg.file);urls.push(a.href);a.download=pkg.meta.name.replace(/[\\/]/g,'_');a.textContent='Скачать · '+a.download+' · '+hs(pkg.file.size);
+ downloads.push({file:pkg.file,name:a.download});$('zipLink').hidden=true;$('zipStatus').textContent='Получено файлов: '+downloads.length;const row=document.createElement('p');row.style.overflowWrap='anywhere';row.append(a);$('recvList').prepend(row);show('received',true)
+ }else if(pkg.meta.kind==='text'&&typeof pkg.meta.text==='string')addTextRow(pkg.meta.text,false);
+ else error('Неизвестный пакет');
+ await put(ack,await seal(tx,ack,{kind:'ack'}));inc++;
+ }
+}
+async function shrink(file,compact){
+ if(!file||!compact||file.type!=='image/jpeg')return file;
+ let img=new Image(),url=URL.createObjectURL(file);
+ try{
+ await new Promise((resolve,reject)=>{
+ const timer=setTimeout(()=>reject(Error('Тайм-аут открытия JPEG')),30000);
+ img.onload=()=>{clearTimeout(timer);resolve()};
+ img.onerror=()=>{clearTimeout(timer);reject(Error('Браузер не открыл JPEG'))};
+ img.src=url
+ });
+ if(!img.naturalWidth||!img.naturalHeight)throw Error('Размер изображения недоступен');
+ const k=Math.min(1,compact/Math.max(img.naturalWidth,img.naturalHeight));
+ let c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
+ if(!blob||!blob.size)throw Error('Нет результата JPEG');if(blob.size<file.size)return new File([blob],file.name.replace(/\.jpe?g$/i,'')+'-small.jpg',{type:'image/jpeg'});
+ return file
+ }finally{img.onload=img.onerror=null;URL.revokeObjectURL(url)}
+}
+async function transfer(file,job=null){
+ if((!job&&(busy||pumping))||halted||stopped)return;
+ const text=$('textInput').value;
+ if(!file&&!text.trim())return;
+ if(file?file.size>MAX:enc.encode(JSON.stringify(text)).length>1000000)return setStatus('Лимит файла 100 МБ, текста 1 МБ.','off');
+ if(!job)busy=true;$('textBtn').disabled=true;
+ let name='',ack='';
+ const id=hex(random(12)),payload=file?base+role+'-data-'+id:base+role+'-'+out;
+ if(!file){name=payload;ack=name+'-ack';out++}
+ let names=[];
+ const guard=()=>{if(job?.cancelled||stopped)error('Отменено')};
+ try{
+ const begin=now();$('bar').value=0;if(file&&job?.compact&&file.type==='image/jpeg'){
+ job.state.textContent='Уменьшаем JPEG…';
+ const source=file;
+ try{file=await shrink(file,job.compact)}catch(e){
+ job.rejected=true;job.button.disabled=true;job.state.textContent='JPEG не обработан · пропущен';
+ $('progress').textContent='Фото пропущено';
+ $('warn').textContent='Не удалось уменьшить JPEG. Чтобы отправить оригинал, выберите «Оригинал» и выберите файл ещё раз.';
+ return
+ }
+ job.info=file===source?'оригинал меньше или равен копии':hs(source.size)+' → '+hs(file.size);
+ }
+ guard();const split=file&&file.size>PART&&job?.split;
+ const count=split?Math.ceil(file.size/PART):1; names=Array.from({length:count},(_,i)=>i?payload+'-part-'+i:payload);
+ let done=0,uploaded=0;
+ const autoWidth=count<=3?count:count<=5?4:6;
+ const width=Math.min(count,job?.lanes||autoWidth),stats=[];
+ if(job)job.state.textContent='Подготовка · до '+width+' частей';
+ const detail=()=>stats.map((v,i)=>'№'+(i+1)+' · '+(v.crypt/1000).toFixed(2)+' / '+(v.link/1000).toFixed(2)+' / '+(v.put/1000).toFixed(2)+' с').join('\n');
+ $('times').textContent='';
+ async function upload(i){guard();
+ let part=split?file.slice(i*PART,(i+1)*PART):file;
+ const meta=file?{kind:'file',size:part.size,name:i?'part':file.name,index:i}:{kind:'text',text};
+ if(split&&!i)meta.total=file.size;
+ const start=now(),b=await seal(tx,names[i],meta,part);
+ guard();stats[i]={crypt:now()-start};
+ $('progress').textContent='Загрузка на Диск · '+done+' из '+count;
+ await withSlot(async()=>{guard();await put(names[i],b,stats[i])});guard();done++;uploaded+=part?.size||0;
+ if(job){job.ratio=file.size?uploaded/file.size:1;job.bar.value=job.ratio*100;job.state.textContent=Math.floor(job.bar.value)+'% · '+done+' из '+count;refreshQueue()}
+ $('bar').value=file?.size?Math.floor(uploaded*100/file.size):100; $('progress').textContent=$('bar').value+'% · Загружено · '+(file?hs(uploaded):'текст')
+ }
+ await pool(count,upload,width);guard();
+ if(job){
+ job.button.disabled=true;job.state.textContent='Ожидаем получателя';refreshQueue();
+ name=base+role+'-'+out++;ack=name+'-ack';
+ await put(name,await seal(tx,name,{kind:'ready',id}));
+ }
+ const up=now();$('progress').textContent='Ждём подтверждения получателя…';
+ const reply=await openPacket(rx,ack,await waitFor(ack));
+ if(reply.meta.kind!=='ack')error('Нет подтверждения');
+ const end=now();
+ if(!file){addTextRow(text,true);if($('textInput').value===text)$('textInput').value=''}
+ $('times').textContent=(split?'По частям':'Целиком')+' · до подтверждения '+seconds(end-begin)+' · подготовка и загрузка '+seconds(up-begin)+' · ожидание ответа '+seconds(end-up)+(file?' · скорость загрузки с учётом подготовки '+(file.size*8/Math.max(1,up-begin)/1000).toFixed(2)+' Мбит/с':'');
+ if(file)$('times').textContent=file.name+' · '+$('times').textContent+'\n'+file.size+' байт · одновременно до '+width+'\nЧтение и шифрование / ссылка / отправка PUT\n'+detail()+'\nВремя параллельных частей не суммируется.\n';
+ if(job){job.ok=true;job.state.textContent='Принято ✓ · '+seconds(end-begin)+(job.info?' · '+job.info:'');refreshQueue()}
+ $('progress').textContent='Принято ✓ '+(file?file.name:'Текст');
+ await pool(count,i=>clean(names[i]));if(job)await clean(name);
+
+ }catch(e){
+ if(job?.cancelled){
+ await pool(names.length,i=>clean(names[i]));
+ job.state.textContent='Отменено';job.ratio=0;job.bar.value=0;$('bar').value=0;$('progress').textContent='Файл отменён'
+ }else{
+ halted=true;if(job){job.button.disabled=true;job.state.textContent='Не подтверждено'}
+ $('progress').textContent='Передача не подтверждена. Очередь остановлена. Завершите сеанс.';report(e)
+ }
+ }finally{if(!job){busy=false;$('textBtn').disabled=halted;void pump()}$('fileInput').disabled=halted}
+}
+async function finish(forget=false){
+ if((busy||pumping)&&!forget){alert('Дождитесь завершения передачи или отмените оставшиеся файлы.');return}
+ if(!confirm(forget?'Завершить сеанс и удалить сохранённый вход в этом браузере? Сначала сохраните принятые файлы.':'Сохраните полученные файлы перед выходом. Завершить сеанс и удалить свои временные файлы?'))return;
+ if(forget){try{erase();modeUI('none')}catch(e){alert(e.message)}}
+ stopped=true;lockUI(true);setStatus('Очистка временных файлов…','wait');
+ for(const n of [...owned])await clean(n);token='';urls.forEach(u=>URL.revokeObjectURL(u));if(zipURL)URL.revokeObjectURL(zipURL);
+ if(owned.size)alert('Не все файлы удалены. Проверьте папку приложения на Диске.');
+ location.replace(location.pathname+"?idle=1")
+}
+function drawQR(invite){
+ currentUrl=location.origin+location.pathname+'#wd57-'+invite;
+
+ let q=new LocalQR(0,0);q.addData(currentUrl);q.make();
+ let n=q.getModuleCount(),c=document.createElement('canvas');c.width=c.height=(n+8)*6;
+ c.style.width='196px';let g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='black';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))g.fillRect((j+4)*6,(i+4)*6,6,6);
+ $('qr').replaceChildren(c);
+}
+function addTextRow(text,mine){
+  var list=$("textList");
+  var now=new Date();var hm=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
+  var row=document.createElement("div");row.className="tx";
+  var who=mine?"вы":"получено";
+  row.innerHTML='<pre></pre><div class="trow"><span class="tm">'+who+' · '+hm+'</span><button>Копировать</button></div>';
+  row.querySelector("pre").textContent=text;
+  row.querySelector("button").addEventListener("click",function(){copyText(text,this);});
+  list.prepend(row);
+}
+function copyText(s,btn){
+  function done(){var o=btn.textContent;btn.textContent="✓ Скопировано";setTimeout(function(){btn.textContent=o;},1500);}
+  function fallback(){
+    var a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");
+    a.style.position="fixed";a.style.top="0";a.style.opacity="0";document.body.appendChild(a);
+    a.focus();a.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+    document.body.removeChild(a);if(ok)done();else btn.textContent="Выделите и скопируйте";
+  }
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(s).then(done,fallback);}else fallback();
+}
+
+
+
+$('test').onclick=check;
+$('create').onclick=()=>location.replace(location.pathname);
+
+$('end').onclick=()=>finish(false);
+$('copyLinkBtn').onclick=()=>copyText(currentUrl,$('copyLinkBtn'));
+$('textBtn').onclick=()=>transfer(null);
+const jobs=[],downloads=[];
+let pumping=false,halted=false,zipURL='';
+function refreshQueue(){
+ let all=0,done=0,ok=0,pending=0;
+ for(const j of jobs){
+ if(j.cancelled||j.rejected)continue;
+ const size=Math.max(1,j.size);
+ all+=size;done+=size*j.ratio;
+ if(j.ok)ok++;else pending++;
+ }
+ const percent=all?Math.floor(100*done/all):0;
+ $('total').value=percent;
+ $('summary').textContent='Загружено '+percent+'% · принято '+ok+' из '+(pending+ok);
+ $('cancelAll').disabled=!jobs.some(j=>!j.button.disabled);
+}
+function cancel(j){
+ if(j.button.disabled)return;
+ j.cancelled=true;j.button.disabled=true;
+ j.state.textContent=j.running?'Отмена после текущих запросов…':'Отменено';
+ if(!j.running)j.file=null;
+ refreshQueue()
+}
+function enqueue(files){
+ for(const f of files){
+ const row=document.createElement('div'),label=document.createElement('div'),state=document.createElement('small'),button=document.createElement('button'),bar=document.createElement('progress');
+ row.className='job';label.textContent=f.name+' · '+hs(f.size);bar.max=100;bar.value=0;
+ button.textContent='Отменить';button.className='remove';button.type='button';
+ const j={file:f,size:f.size,state,button,bar,ratio:0,compact:Number($('resolution').value),lanes:Number($('lanes').value),split:$('fast').checked};
+ state.textContent='В очереди';button.onclick=()=>cancel(j);
+ if(f.size>MAX){j.file=null;j.rejected=true;state.textContent='Пропущен · больше 100 МБ';button.disabled=true}
+ jobs.push(j);row.append(label,button,bar,state);$('jobs').append(row)
+ }
+ show('batch',true);refreshQueue();return pump()
+}
+let slots=0;
+const waiting=[];
+async function withSlot(fn){
+ if(slots<8)slots++;else await new Promise(resolve=>waiting.push(resolve));
+ try{return await fn()}finally{if(waiting.length)waiting.shift()();else slots--}
+}
+async function pump(){
+ if(pumping||busy||stopped||halted)return;
+ pumping=true;$('textBtn').disabled=true;
+ const active=new Set();
+ try{
+ while(!halted&&!stopped){
+ const j=jobs.find(x=>x.file&&!x.running&&!x.cancelled&&!x.ok);
+ const cap=Number($('parallel').value)===1?1:2;
+ if(j&&active.size<cap){
+ j.running=true;j.state.textContent='Подготовка…';
+ const task=transfer(j.file,j).finally(()=>{j.file=null;j.running=false;active.delete(task);refreshQueue()});
+ active.add(task);continue
+ }
+ if(!active.size)break;
+ await Promise.race(active)
+ }
+ await Promise.all(active)
+ }finally{pumping=false;$('textBtn').disabled=halted||stopped}
+}
+const prefs='windrop.settings.56';
+function settings(){
+ const keys=['lanes','parallel','resolution'];
+ const update=()=>{
+ $('lanes').disabled=!$('fast').checked;
+ const size=Number($('resolution').value);
+ $('prefNote').textContent=(size?'JPEG будет пересохранён с возможной потерей качества. ':'')+'Настройки сохраняются в этом браузере.'
+ };
+ try{
+ const p=JSON.parse(localStorage.getItem(prefs)||'{}');
+ for(const k of keys)if(Array.from($(k).options||[]).some(o=>o.value===p[k]))$(k).value=p[k];
+ if(typeof p.fast==='boolean')$('fast').checked=p.fast
+ }catch{}
+ update();
+ for(const k of [...keys,'fast'])$(k).onchange=()=>{
+ update();try{localStorage.setItem(prefs,JSON.stringify({fast:$('fast').checked,lanes:$('lanes').value,resolution:$('resolution').value,parallel:$('parallel').value}))}catch{$('prefNote').textContent='Настройки действуют только в этой вкладке.'}
+ }
+}
+settings();
+$('cancelAll').onclick=()=>jobs.forEach(cancel);
+$('fileInput').onchange=e=>{const list=Array.from(e.target.files);e.target.value='';if(list.length)enqueue(list)};
+const drop=$('drop');
+for(const t of ['dragenter','dragover','dragleave','drop'])drop.addEventListener(t,e=>{
+ e.preventDefault();drop.classList.toggle('over',t==='dragover'||t==='dragenter');
+ if(t==='drop'&&connected&&!stopped&&!halted&&e.dataTransfer.files.length)enqueue(e.dataTransfer.files)
+});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>e.preventDefault());
+function filename(s,used){
+ let n=s.replace(/[\\/:*?"<>|\x00-\x1f\u202a-\u202e]/g,'_').replace(/^[. ]+|[. ]+$/g,'').slice(0,160)||'file';
+ if(/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(n))n='_'+n;
+ const k=n.lastIndexOf('.'),stem=k>0?n.slice(0,k):n,ext=k>0?n.slice(k):'';
+ let v=n,i=2;while(used.has(v.toLowerCase()))v=stem+' ('+(i++)+')'+ext;
+ used.add(v.toLowerCase());return v
+}
+const crcTable=Uint32Array.from({length:256},(_,c)=>{
+ for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0
+});
+async function crc(blob){
+ let c=0xffffffff;
+ for(let pos=0;pos<blob.size;pos+=1048576){
+ const buf=new Uint8Array(await blob.slice(pos,pos+1048576).arrayBuffer());
+ for(let i=0;i<buf.length;i++)c=(c>>>8)^crcTable[(c^buf[i])&255]
+ }
+ return (~c)>>>0
+}
+function header(...fields){
+ let data=new Uint8Array(fields.reduce((a,x)=>a+(Array.isArray(x)?4:2),0)),dv=new DataView(data.buffer),i=0;
+ for(const f of fields)if(Array.isArray(f)){dv.setUint32(i,f[0],true);i+=4}else{dv.setUint16(i,f,true);i+=2}
+ return data
+}
+async function zipFiles(list){
+ const entries=[],central=[],used=new Set();
+ let pos=0,dir=0,idx=0;
+ if(list.length>65534)error('Слишком много файлов для ZIP');
+ for(const {file,name} of list){
+ $('zipStatus').textContent='Создание ZIP · '+(++idx)+' из '+list.length;
+ let n=enc.encode(filename(name,used)),size=file.size;
+ const fields=[20,2048,0,0,33,[await crc(file)],[size],[size],n.length,0];
+ let h=header([0x04034b50],...fields),d=header([0x02014b50],20,...fields,0,0,0,[0],[pos]);
+ entries.push(h,n,file);central.push(d,n);
+ pos+=h.length+n.length+size;dir+=d.length+n.length;
+ if(pos+dir+22>=4294967295)error('Архив слишком большой. Скачайте файлы отдельно.')
+ }
+ const end=header([0x06054b50],0,0,list.length,list.length,[dir],[pos],0);
+ return new Blob([...entries,...central,end],{type:'application/zip'})
+}
+$('zip').onclick=async()=>{
+ const list=downloads.slice();$('zip').disabled=true;
+ try{
+ const archive=await zipFiles(list);
+ if(zipURL)URL.revokeObjectURL(zipURL);
+ zipURL=URL.createObjectURL(archive);
+ const a=$('zipLink');a.href=zipURL;a.hidden=false;
+ $('zipStatus').textContent='В архиве файлов: '+list.length+' · '+hs(archive.size);
+ a.click()
+ }catch(e){$('zipStatus').textContent=e.message}
+ finally{$('zip').disabled=false}
+};
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click()}});
+const badInvite=!!location.hash&&!/^#wd57-[a-f0-9]{64}$/.test(location.hash);
+let invitation=/^#wd57-[a-f0-9]{64}$/.test(location.hash)?location.hash.slice(6):'';
+if(location.hash)history.replaceState(null,'',location.pathname);
+const idle=location.search==='?idle=1';
+if(idle)history.replaceState(null,'',location.pathname);
+const quick=!idle&&!location.hash&&!invitation&&!badInvite&&!['?manual','?idle=1'].includes(location.search);
+async function advertise(n,data){
+ const u=await link(n,'upload',true);
+ if(stopped)return;
+ await request(u,'PUT','Поиск устройства',new Blob([JSON.stringify(data)]))
+}
+async function discover(){
+ show('setup',false);show('live',true);
+ $('textBtn').disabled=$('fileInput').disabled=true;
+ const phone=location.search==='?phone'||(location.search!=='?pc'&&/iPhone|iPod|Android/i.test(navigator.userAgent));
+ const self='wd57-auto-'+(phone?'phone':'pc'),peerName='wd57-auto-'+(phone?'pc':'phone');
+ setStatus(phone?'Ждём компьютер. Откройте на нём WinDrop 5.7.':'Ждём телефон. Откройте на нём WinDrop 5.7.','wait');
+ const kp=await sub.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);
+ const pub=hex(await sub.exportKey('raw',kp.publicKey)),until=Date.now()+600000;
+ let seen='';
+ await advertise(self,{pub,seen,until});
+ while(!stopped&&Date.now()<until){
+ const blob=await get(peerName);
+ if(blob){
+ const m=JSON.parse(await blob.text());
+ if(m.until>Date.now()&&/^04[0-9a-f]{128}$/.test(m.pub)&&m.pub!==pub){
+ if(seen!==m.pub){
+ seen=m.pub;await advertise(self,{pub,seen,until})
+ }
+ if(m.seen===pub&&!stopped){
+ const otherKey=await sub.importKey('raw',Uint8Array.from(seen.match(/../g),v=>parseInt(v,16)),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const shared=await sub.deriveBits({name:'ECDH',public:otherKey},kp.privateKey,256);
+ if(!stopped)return start(!phone,hex(await sub.digest('SHA-256',shared)));
+ return
+ }
+ }
+ }
+ await sleep(1800)
+ }
+ if(!stopped)error('Время ожидания истекло. Обновите обе страницы.')
+}
+function autoJoin(){
+ if(quick&&!started&&!stopped){discover().catch(report);return}
+ if(started||stopped||idle)return;if(badInvite)return setStatus('Нужен новый QR-код версии 5.7.','off');
+ setStatus(invitation?'Открываем приглашение…':'Создаём сеанс…','wait');
+ start(!invitation).catch(report)
+}
+window.addEventListener('pagehide',()=>{token='';$('access').value='';stopped=true});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+restore();
+</script></body></html>
